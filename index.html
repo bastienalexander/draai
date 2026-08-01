@@ -319,7 +319,9 @@
 /* ====== 3D-SWIRL: draaiende spiraal-draad (helix) ====== */
 (function maakSwirl3D() {
   const houder = document.getElementById("swirl3d");
-  const MAAT = Math.max(700, window.innerHeight);   // zo hoog als het venster
+  /* Op mobiel een vaste ruime maat: window.innerHeight is daar klein
+     (Safari telt de adresbalk niet mee), waardoor de swirl te kort werd */
+  const MAAT = window.innerWidth < 768 ? 1150 : Math.max(700, window.innerHeight);
 
   const scene3d = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
