@@ -240,7 +240,7 @@
   const MAAT = Math.max(700, window.innerHeight);
   const scene3d = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
-  camera.position.z = 1250;
+  camera.position.z = window.innerWidth < 768 ? 980 : 1250;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(MAAT, MAAT);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
