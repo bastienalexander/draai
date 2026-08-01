@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Draai — Bekijk het van een andere kant</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300&display=swap" rel="stylesheet">
 <style>
@@ -13,10 +13,13 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  /* Geen horizontaal scrollen/zoomen: alles wat breder is dan het
+     scherm (carousel, swirl) wordt gewoon afgesneden */
+  html, body { overflow-x: hidden; max-width: 100%; }
+
   body {
     background: #fff;
     font-family: Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
     min-height: 100vh;
   }
 
@@ -72,8 +75,12 @@
   .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
 
   @media (max-width: 768px) {
-    header { padding: 24px 24px; }
+    header { padding: 28px 24px; }
+    .logo svg { width: 170px; }          /* groter logo op mobiel */
     .hamburger { display: flex; }
+    .hamburger span { width: 38px; height: 5px; }
+    .hamburger.open span:nth-child(1) { transform: translateY(11px) rotate(45deg); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-11px) rotate(-45deg); }
     .menu {
       display: none;
       position: fixed;
@@ -89,6 +96,9 @@
     .menu a {
       font-size: 32px;   /* ook Archivo Light, alleen groter */
     }
+    /* Kleinere kaarten en scene op mobiel */
+    .wereld, .ring { width: 170px; height: 170px; }
+    .scene { height: 440px; }
   }
 
   /* ====== 3D-WERELD ======
@@ -387,7 +397,8 @@ const afbeeldingen = [
   "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&h=600&fit=crop&crop=faces",
 ];
 
-const straal        = 470;
+/* Op mobiel een kleinere ring, zodat de pagina niet uitzoomt */
+const straal        = window.innerWidth < 768 ? 290 : 470;
 const kanteling     = -10;
 const draaisnelheid = 0.05;
 

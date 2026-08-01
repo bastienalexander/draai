@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>De DRAAI-test — Bekijk het van een andere kant</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300&display=swap" rel="stylesheet">
 <style>
@@ -14,13 +14,14 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  html, body { overflow-x: hidden; max-width: 100%; }
+
   body {
     background: #fff;
     font-family: Helvetica, Arial, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
   }
 
   /* ====== NAVIGATIE (zelfde als homepage) ====== */
@@ -54,8 +55,12 @@
   .hamburger.open span:nth-child(2) { opacity: 0; }
   .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
   @media (max-width: 768px) {
-    header { padding: 24px 24px; }
+    header { padding: 28px 24px; }
+    .logo svg { width: 170px; }          /* groter logo op mobiel */
     .hamburger { display: flex; }
+    .hamburger span { width: 38px; height: 5px; }
+    .hamburger.open span:nth-child(1) { transform: translateY(11px) rotate(45deg); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-11px) rotate(-45deg); }
     .menu {
       display: none; position: fixed; inset: 0; background: var(--geel);
       flex-direction: column; align-items: center; justify-content: center;
