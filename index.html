@@ -75,12 +75,8 @@
   .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
 
   @media (max-width: 768px) {
-    header { padding: 28px 24px; }
-    .logo svg { width: 170px; }          /* groter logo op mobiel */
+    header { padding: 24px 24px; }
     .hamburger { display: flex; }
-    .hamburger span { width: 38px; height: 5px; }
-    .hamburger.open span:nth-child(1) { transform: translateY(11px) rotate(45deg); }
-    .hamburger.open span:nth-child(3) { transform: translateY(-11px) rotate(-45deg); }
     .menu {
       display: none;
       position: fixed;
@@ -96,9 +92,6 @@
     .menu a {
       font-size: 32px;   /* ook Archivo Light, alleen groter */
     }
-    /* Kleinere kaarten en scene op mobiel */
-    .wereld, .ring { width: 140px; height: 140px; }
-    .scene { height: 460px; }
   }
 
   /* ====== 3D-WERELD ======
@@ -330,8 +323,7 @@
 
   const scene3d = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
-  /* Op mobiel staat de camera dichterbij: swirl groter in beeld */
-  camera.position.z = window.innerWidth < 768 ? 980 : 1250;
+  camera.position.z = 1250;
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(MAAT, MAAT);
@@ -398,10 +390,7 @@ const afbeeldingen = [
   "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&h=600&fit=crop&crop=faces",
 ];
 
-/* Op mobiel een kleinere ring, zodat de pagina niet uitzoomt.
-   Vuistregel: straal ≥ (aantal kaarten × kaartbreedte) / (2π),
-   anders overlappen de kaarten elkaar. 12 × 140 / 6.28 ≈ 267 → 320 zit ruim. */
-const straal        = window.innerWidth < 768 ? 320 : 470;
+const straal        = 470;
 const kanteling     = -10;
 const draaisnelheid = 0.05;
 

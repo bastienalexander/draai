@@ -55,12 +55,8 @@
   .hamburger.open span:nth-child(2) { opacity: 0; }
   .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
   @media (max-width: 768px) {
-    header { padding: 28px 24px; }
-    .logo svg { width: 170px; }          /* groter logo op mobiel */
+    header { padding: 24px 24px; }
     .hamburger { display: flex; }
-    .hamburger span { width: 38px; height: 5px; }
-    .hamburger.open span:nth-child(1) { transform: translateY(11px) rotate(45deg); }
-    .hamburger.open span:nth-child(3) { transform: translateY(-11px) rotate(-45deg); }
     .menu {
       display: none; position: fixed; inset: 0; background: var(--geel);
       flex-direction: column; align-items: center; justify-content: center;
@@ -240,7 +236,7 @@
   const MAAT = Math.max(700, window.innerHeight);
   const scene3d = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
-  camera.position.z = window.innerWidth < 768 ? 980 : 1250;
+  camera.position.z = 1250;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(MAAT, MAAT);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
