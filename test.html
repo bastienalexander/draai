@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De DRAAI-test — Bekijk het van een andere kant</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --groen: #005B36;
+    --geel:  #F7F454;
+    --rood:  #E02020;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #fff;
+    font-family: Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ====== NAVIGATIE (zelfde als homepage) ====== */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    position: relative;
+    z-index: 10;
+  }
+  .logo svg { width: 120px; height: auto; display: block; }
+  .menu { display: flex; gap: 36px; list-style: none; }
+  .menu a {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    color: var(--groen);
+    text-decoration: none;
+    font-size: 17px;
+  }
+  .menu a:hover { text-decoration: underline; }
+  .hamburger {
+    display: none; flex-direction: column; gap: 6px;
+    background: none; border: none; cursor: pointer; padding: 6px; z-index: 20;
+  }
+  .hamburger span {
+    width: 30px; height: 4px; background: var(--groen); border-radius: 2px;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+  @media (max-width: 768px) {
+    header { padding: 24px 24px; }
+    .hamburger { display: flex; }
+    .menu {
+      display: none; position: fixed; inset: 0; background: var(--geel);
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 32px; z-index: 15;
+    }
+    .menu.open { display: flex; }
+    .menu a { font-size: 32px; }
+  }
+
+  /* ====== SWIRL OP DE ACHTERGROND ====== */
+  .swirl3d {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* ====== DE TEST ====== */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 24px 70px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .kaartje {
+    background: #fff;
+    border: 3px solid var(--groen);
+    max-width: 640px;
+    width: 100%;
+    padding: 48px 44px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+  }
+
+  .stapje {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--groen);
+    margin-bottom: 18px;
+  }
+
+  .kaartje h2 {
+    font-family: 'Archivo Black', sans-serif;
+    color: var(--groen);
+    font-size: clamp(24px, 3.4vw, 36px);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .kaartje p.uitleg {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #000;
+    margin-bottom: 8px;
+  }
+
+  .knoppen {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .knop {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 20px;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    padding: 16px 42px;
+    min-width: 140px;
+    transition: transform 0.12s;
+  }
+  .knop:hover { transform: scale(1.05); }
+  .knop.ja     { background: var(--groen); }
+  .knop.nee    { background: var(--rood); }
+  .knop.verder { background: var(--groen); }
+  .knop.opnieuw{
+    background: #fff;
+    color: var(--groen);
+    border: 3px solid var(--groen);
+  }
+
+  .terug {
+    display: inline-block;
+    margin-top: 22px;
+    background: none;
+    border: none;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    font-size: 15px;
+    color: #666;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Resultaat-schermen: gekleurde rand + titel per zone */
+  .kaartje.resultaat h2 { font-size: clamp(28px, 4vw, 44px); }
+  .badge {
+    display: inline-block;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    padding: 8px 18px;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  /* ====== FOOTER (compact) ====== */
+  footer {
+    background: var(--groen);
+    color: #fff;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    padding: 26px 48px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+  footer a { color: var(--geel); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html" aria-label="Naar de homepage">
+    <svg width="116" height="60" viewBox="0 0 116 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13.84 52.08V7.12H11.76C10.16 7.12 9.52 8.56 9.52 11.2V48C9.52 50.64 10.16 52.08 11.76 52.08H13.84ZM0 11.2C0 4 4.16 0 10.96 0H23.44V59.2H10.96C4.16 59.2 0 55.2 0 48.08V11.2ZM36.13 21.92C36.13 24.48 36.77 25.92 38.37 25.92H40.45V7.12H38.37C36.77 7.12 36.13 8.56 36.13 11.2V21.92ZM36.13 52.64C36.13 54.72 35.97 57.28 35.01 59.2H25.41C26.29 57.04 26.61 54.8 26.61 52.64V37.52C26.61 34.08 27.49 31.36 31.25 29.44C27.49 27.6 26.61 24.88 26.61 21.52V11.2C26.61 4 30.77 0 37.57 0H50.05V59.2H40.45V33.12H38.37C36.77 33.12 36.13 34.56 36.13 37.12V52.64ZM65.74 26.32L65.02 16.08H64.78L64.06 26.32L63.02 38.48H66.7L65.74 26.32ZM70.14 0L77.26 59.2H68.38L67.34 46.32H62.38L61.34 59.2H51.98L59.1 0H70.14ZM92.31 26.32L91.59 16.08H91.35L90.63 26.32L89.59 38.48H93.27L92.31 26.32ZM96.71 0L103.83 59.2H94.95L93.91 46.32H88.95L87.91 59.2H78.55L85.67 0H96.71ZM115.32 59.2H105.72V0H115.32V59.2Z" fill="#005B36"/>
+    </svg>
+    </a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="menu" id="menu">
+    <li><a href="test.html">De test</a></li>
+    <li><a href="#">Over Draai</a></li>
+    <li><a href="#">Verhalen</a></li>
+    <li><a href="#">Voor professionals</a></li>
+  </ul>
+</header>
+
+<div class="swirl3d" id="swirl3d"></div>
+
+<main>
+  <div class="kaartje" id="kaartje"></div>
+</main>
+
+<footer>
+  <span>© 2026 Draai — een initiatief van de <a href="https://www.vgct.nl">VGCt</a>, Utrecht</span>
+  <span>Elke gedachte heeft minstens twee kanten. Jij kiest welke je bekijkt.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ====== 3D-SWIRL (zelfde als homepage) ====== */
+(function maakSwirl3D() {
+  const houder = document.getElementById("swirl3d");
+  const MAAT = Math.max(700, window.innerHeight);
+  const scene3d = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
+  camera.position.z = 1250;
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(MAAT, MAAT);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  houder.appendChild(renderer.domElement);
+
+  const DIKTE = 38;
+  class Helix extends THREE.Curve {
+    getPoint(t) {
+      const windingen = 4.25, straal = 175, hoogte = 860;
+      const hoek = windingen * 2 * Math.PI * t;
+      return new THREE.Vector3(
+        straal * Math.cos(hoek), hoogte / 2 - hoogte * t, straal * Math.sin(hoek));
+    }
+  }
+  const helix = new Helix();
+  const geel = new THREE.MeshBasicMaterial({ color: 0xFFFF00 });
+  const draad = new THREE.Mesh(new THREE.TubeGeometry(helix, 500, DIKTE, 24, false), geel);
+  const bolGeo = new THREE.SphereGeometry(DIKTE, 24, 24);
+  const dopA = new THREE.Mesh(bolGeo, geel), dopB = new THREE.Mesh(bolGeo, geel);
+  dopA.position.copy(helix.getPoint(0));
+  dopB.position.copy(helix.getPoint(1));
+  const spinGroep = new THREE.Group();
+  spinGroep.add(draad, dopA, dopB);
+  const kantelGroep = new THREE.Group();
+  kantelGroep.add(spinGroep);
+  kantelGroep.rotation.z = 0.28;
+  scene3d.add(kantelGroep);
+  (function draaiSwirl() {
+    spinGroep.rotation.y += 0.008;
+    renderer.render(scene3d, camera);
+    requestAnimationFrame(draaiSwirl);
+  })();
+})();
+
+/* ====== DE TEST-FLOW ======
+   Gebaseerd op de DRAAI-flowchart (test.pdf).
+   Drie soorten stappen:
+   - type "vraag":     JA / NEE knoppen  -> ja: ..., nee: ...
+   - type "reflectie": denk-vraag met een Verder-knop -> verder: ...
+   - type "einde":     resultaatscherm (badge + tekst + opnieuw)
+   Routes aanpassen = gewoon de id's hieronder wijzigen. */
+const stappen = {
+  start: {
+    type: "intro",
+    titel: "Loop je ergens in vast met een gedachte?",
+    tekst: "Gebruik deze DRAAI-test om je gedachte om te draaien en van een andere kant te bekijken. Anders kijken, anders voelen, anders doen.",
+    knop: "START",
+    verder: "q1",
+  },
+
+  q1:  { type: "vraag", vraag: "Loop je ergens in vast met een gedachte?",
+         ja: "q2", nee: "e_nietbezorgd" },
+  q2:  { type: "vraag", vraag: "Denk je al snel: “dat gaat vast mis”?",
+         ja: "q3", nee: "q6" },
+  q3:  { type: "vraag", vraag: "Is dat een feit — of een gedachte?",
+         uitleg: "Weet je het zeker, of vul je het in?",
+         ja: "q6", nee: "q4" },
+  q4:  { type: "reflectie", vraag: "Welke andere verklaring is er mogelijk?",
+         verder: "q5" },
+  q5:  { type: "reflectie", vraag: "Als je dit van een vriend(in) zou horen, wat zou je dan zeggen?",
+         verder: "q6" },
+  q6:  { type: "vraag", vraag: "Helpt deze gedachte je verder?",
+         ja: "q9", nee: "q7" },
+  q7:  { type: "reflectie", vraag: "Wat zou het beste zijn dat er kan gebeuren — ook al is het klein?",
+         verder: "q8" },
+  q8:  { type: "reflectie", vraag: "Wat heb je eerder meegemaakt dat eerst lastig leek, maar toch goed kwam?",
+         verder: "q9" },
+  q9:  { type: "vraag", vraag: "Waar focus je nu op: de oplossing?",
+         uitleg: "JA = de oplossing · NEE = het probleem",
+         ja: "q11", nee: "q10" },
+  q10: { type: "vraag", vraag: "Lukt het om zacht voor jezelf te blijven bij deze gedachte?",
+         ja: "q11", nee: "e_zelfzorg" },
+  q11: { type: "vraag", vraag: "Heb je een meer helpende gedachte gevonden om te proberen?",
+         ja: "q12", nee: "e_perspectief" },
+  q12: { type: "vraag", vraag: "Kun je nu een kleine, concrete stap bedenken om dit aan te pakken?",
+         ja: "q13", nee: "e_loslaat" },
+  q13: { type: "vraag", vraag: "Ga je deze stap ook echt zetten?",
+         ja: "e_actie", nee: "e_kracht" },
+
+  e_nietbezorgd: { type: "einde", zone: "NIET BEZORGD?", kleur: "#005B36",
+    titel: "Fijn!",
+    tekst: "Je bent nu niet bezig met iets waar je je zorgen over maakt. Sta even stil bij iets wat goed gaat of waar je dankbaar voor bent. En als je wilt: help iemand anders om anders te kijken!" },
+  e_zelfzorg: { type: "einde", zone: "ZELFZORG", kleur: "#7B2D8E",
+    titel: "Wees zacht voor jezelf.",
+    tekst: "Je doet je best. Dat is genoeg voor nu." },
+  e_loslaat: { type: "einde", zone: "LOSLAAT ZONE", kleur: "#1B63B5",
+    titel: "Niet alles is 100% maakbaar.",
+    tekst: "Laat los wat je nu niet kunt controleren." },
+  e_perspectief: { type: "einde", zone: "PERSPECTIEF", kleur: "#00A05A",
+    titel: "Je hebt meer kanten gezien.",
+    tekst: "Dat geeft ruimte." },
+  e_kracht: { type: "einde", zone: "KRACHT", kleur: "#E8B400",
+    titel: "Je bent sterker dan je denkt.",
+    tekst: "Vertrouw op je ervaring." },
+  e_actie: { type: "einde", zone: "ACTIE", kleur: "#E86A17",
+    titel: "DRAAI gehaald!",
+    tekst: "Kleine stap, groot verschil. Je bent in beweging — je hebt je gedachte omgedraaid. Goed bezig!" },
+};
+
+const kaartje = document.getElementById("kaartje");
+let huidige = "start";
+let geschiedenis = [];   // om terug te kunnen
+
+function toon(id) {
+  const stap = stappen[id];
+  huidige = id;
+  let html = "";
+
+  if (stap.type === "intro") {
+    html = `
+      <div class="stapje">De DRAAI-test</div>
+      <h2>${stap.titel}</h2>
+      <p class="uitleg">${stap.tekst}</p>
+      <div class="knoppen">
+        <button class="knop verder" onclick="kies('${stap.verder}')">${stap.knop}</button>
+      </div>`;
+  }
+
+  if (stap.type === "vraag") {
+    html = `
+      <div class="stapje">Vraag</div>
+      <h2>${stap.vraag}</h2>
+      ${stap.uitleg ? `<p class="uitleg">${stap.uitleg}</p>` : ""}
+      <div class="knoppen">
+        <button class="knop ja" onclick="kies('${stap.ja}')">JA</button>
+        <button class="knop nee" onclick="kies('${stap.nee}')">NEE</button>
+      </div>
+      ${geschiedenis.length ? `<button class="terug" onclick="terug()">&larr; vorige vraag</button>` : ""}`;
+  }
+
+  if (stap.type === "reflectie") {
+    html = `
+      <div class="stapje">Denk even na&hellip;</div>
+      <h2>${stap.vraag}</h2>
+      <p class="uitleg">Neem rustig de tijd. Er is geen fout antwoord.</p>
+      <div class="knoppen">
+        <button class="knop verder" onclick="kies('${stap.verder}')">Verder &rarr;</button>
+      </div>
+      ${geschiedenis.length ? `<button class="terug" onclick="terug()">&larr; vorige vraag</button>` : ""}`;
+  }
+
+  if (stap.type === "einde") {
+    kaartje.style.borderColor = stap.kleur;
+    html = `
+      <span class="badge" style="background:${stap.kleur}">${stap.zone}</span>
+      <h2 style="color:${stap.kleur}">${stap.titel}</h2>
+      <p class="uitleg">${stap.tekst}</p>
+      <div class="knoppen">
+        <button class="knop opnieuw" onclick="opnieuw()">Opnieuw draaien</button>
+      </div>`;
+  } else {
+    kaartje.style.borderColor = "var(--groen)";
+  }
+
+  kaartje.innerHTML = html;
+}
+
+function kies(volgende) {
+  geschiedenis.push(huidige);
+  toon(volgende);
+}
+function terug() {
+  const vorige = geschiedenis.pop();
+  if (vorige) toon(vorige);
+}
+function opnieuw() {
+  geschiedenis = [];
+  toon("start");
+}
+
+toon("start");
+
+/* ====== HAMBURGER-MENU ====== */
+const hamburger = document.getElementById("hamburger");
+const menu = document.getElementById("menu");
+hamburger.addEventListener("click", () => {
+  hamburger.classList.toggle("open");
+  menu.classList.toggle("open");
+});
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  hamburger.classList.remove("open");
+  menu.classList.remove("open");
+}));
+</script>
+
+</body>
+</html>

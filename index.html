@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draai — Bekijk het van een andere kant</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --groen: #005B36;      /* donkergroen uit het logo */
+    --geel:  #F7F454;      /* gele krabbel */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #fff;
+    font-family: Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ====== NAVIGATIE ====== */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    position: relative;
+    z-index: 10;
+  }
+  .logo svg {
+    width: 120px;
+    height: auto;
+    display: block;
+  }
+  .menu {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .menu a {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+    color: var(--groen);
+    text-decoration: none;
+    font-size: 17px;
+  }
+  .menu a:hover { text-decoration: underline; }
+
+  /* Hamburger: drie streepjes, alleen zichtbaar op mobiel */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    z-index: 20;
+  }
+  .hamburger span {
+    width: 30px;
+    height: 4px;
+    background: var(--groen);
+    border-radius: 2px;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  /* Kruisje als het menu open is */
+  .hamburger.open span:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+
+  @media (max-width: 768px) {
+    header { padding: 24px 24px; }
+    .hamburger { display: flex; }
+    .menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--geel);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      z-index: 15;
+    }
+    .menu.open { display: flex; }
+    .menu a {
+      font-size: 32px;   /* ook Archivo Light, alleen groter */
+    }
+  }
+
+  /* ====== 3D-WERELD ======
+     De swirl en de ring zitten samen in één 3D-ruimte.
+     De swirl staat op z=0 (het midden), de kaarten draaien eromheen:
+     de browser bepaalt zelf wat vóór en wat achter de swirl valt. */
+  .wereld {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    transform-style: preserve-3d;
+  }
+
+  /* De 3D-draad (Three.js canvas), gecentreerd op z=0 van de 3D-ruimte:
+     voorste kaarten lopen ervoor, achterste erachter */
+  .swirl3d {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);   /* grootte wordt door JavaScript gezet */
+    pointer-events: none;
+  }
+
+  /* Tekst en knoppen altijd vóór de swirl en carousel */
+  h1, .tekst, .knop {
+    position: relative;
+    z-index: 2;
+  }
+  .scene { z-index: 0; }
+
+  /* ====== FOOTER ====== */
+  footer {
+    background: var(--groen);
+    color: #fff;
+    padding: 60px 48px 32px;
+    position: relative;
+    z-index: 2;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 300;
+  }
+  .footer-boven {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .footer-boven svg { width: 110px; height: auto; }
+  .footer-kolom h3 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    color: var(--geel);
+  }
+  .footer-kolom ul { list-style: none; }
+  .footer-kolom li { margin-bottom: 10px; }
+  .footer-kolom a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+  }
+  .footer-kolom a:hover { text-decoration: underline; }
+  .footer-kolom p {
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 280px;
+  }
+  .footer-onder {
+    max-width: 1100px;
+    margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.25);
+    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .footer-onder a { color: var(--geel); text-decoration: none; }
+
+  /* ====== HEADING ====== */
+  h1 {
+    font-family: 'Archivo Black', sans-serif;
+    color: var(--groen);
+    font-size: clamp(32px, 5.2vw, 72px);
+    text-align: center;
+    margin-top: 70px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ====== 3D CAROUSEL ====== */
+  .scene {
+    perspective: 2000px;
+    height: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 50px;
+    cursor: grab;
+    position: relative;    /* zodat de spiraal erin gecentreerd kan worden */
+  }
+  .scene:active { cursor: grabbing; }
+
+  .ring {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    transform-style: preserve-3d;
+  }
+
+  .kaart {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.18);
+  }
+  .kaart img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ====== TEKST + KNOP ====== */
+  .tekst {
+    text-align: center;
+    font-size: clamp(18px, 2vw, 28px);
+    line-height: 1.5;
+    color: #000;
+    margin-top: 50px;
+  }
+  .knop {
+    display: block;
+    margin: 48px auto 100px;
+    background: var(--groen);
+    color: #fff;
+    border: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 24px;
+    padding: 16px 44px;
+    cursor: pointer;
+  }
+  .knop:hover { background: #1d4524; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+  <!-- DRAAI-woordmerk (draai_logo.svg, inline gezet zodat alles in één bestand blijft) -->
+  <svg width="116" height="60" viewBox="0 0 116 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.84 52.08V7.12H11.76C10.16 7.12 9.52 8.56 9.52 11.2V48C9.52 50.64 10.16 52.08 11.76 52.08H13.84ZM0 11.2C0 4 4.16 0 10.96 0H23.44V59.2H10.96C4.16 59.2 0 55.2 0 48.08V11.2ZM36.13 21.92C36.13 24.48 36.77 25.92 38.37 25.92H40.45V7.12H38.37C36.77 7.12 36.13 8.56 36.13 11.2V21.92ZM36.13 52.64C36.13 54.72 35.97 57.28 35.01 59.2H25.41C26.29 57.04 26.61 54.8 26.61 52.64V37.52C26.61 34.08 27.49 31.36 31.25 29.44C27.49 27.6 26.61 24.88 26.61 21.52V11.2C26.61 4 30.77 0 37.57 0H50.05V59.2H40.45V33.12H38.37C36.77 33.12 36.13 34.56 36.13 37.12V52.64ZM65.74 26.32L65.02 16.08H64.78L64.06 26.32L63.02 38.48H66.7L65.74 26.32ZM70.14 0L77.26 59.2H68.38L67.34 46.32H62.38L61.34 59.2H51.98L59.1 0H70.14ZM92.31 26.32L91.59 16.08H91.35L90.63 26.32L89.59 38.48H93.27L92.31 26.32ZM96.71 0L103.83 59.2H94.95L93.91 46.32H88.95L87.91 59.2H78.55L85.67 0H96.71ZM115.32 59.2H105.72V0H115.32V59.2Z" fill="#005B36"/>
+  </svg>
+  </div>
+
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <ul class="menu" id="menu">
+    <li><a href="test.html">De test</a></li>
+    <li><a href="#">Over Draai</a></li>
+    <li><a href="#">Verhalen</a></li>
+    <li><a href="#">Voor professionals</a></li>
+  </ul>
+</header>
+
+<h1>Bekijk het van een andere kant</h1>
+
+<div class="scene">
+  <div class="wereld">
+    <!-- De gele swirl als 3D-draad (Three.js tekent hier) -->
+    <div class="swirl3d" id="swirl3d"></div>
+    <div class="ring" id="ring"></div>
+  </div>
+</div>
+
+<p class="tekst">
+  Soms zit je vast in een gedachte.<br>
+  Met deze test ontdek je hoe je het ook kunt omdraaien.
+</p>
+
+<button class="knop" onclick="location.href='test.html'">Doe de test</button>
+
+<footer>
+  <div class="footer-boven">
+    <div class="footer-kolom">
+      <!-- Logo in geel voor op de groene achtergrond -->
+      <svg viewBox="0 0 116 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13.84 52.08V7.12H11.76C10.16 7.12 9.52 8.56 9.52 11.2V48C9.52 50.64 10.16 52.08 11.76 52.08H13.84ZM0 11.2C0 4 4.16 0 10.96 0H23.44V59.2H10.96C4.16 59.2 0 55.2 0 48.08V11.2ZM36.13 21.92C36.13 24.48 36.77 25.92 38.37 25.92H40.45V7.12H38.37C36.77 7.12 36.13 8.56 36.13 11.2V21.92ZM36.13 52.64C36.13 54.72 35.97 57.28 35.01 59.2H25.41C26.29 57.04 26.61 54.8 26.61 52.64V37.52C26.61 34.08 27.49 31.36 31.25 29.44C27.49 27.6 26.61 24.88 26.61 21.52V11.2C26.61 4 30.77 0 37.57 0H50.05V59.2H40.45V33.12H38.37C36.77 33.12 36.13 34.56 36.13 37.12V52.64ZM65.74 26.32L65.02 16.08H64.78L64.06 26.32L63.02 38.48H66.7L65.74 26.32ZM70.14 0L77.26 59.2H68.38L67.34 46.32H62.38L61.34 59.2H51.98L59.1 0H70.14ZM92.31 26.32L91.59 16.08H91.35L90.63 26.32L89.59 38.48H93.27L92.31 26.32ZM96.71 0L103.83 59.2H94.95L93.91 46.32H88.95L87.91 59.2H78.55L85.67 0H96.71ZM115.32 59.2H105.72V0H115.32V59.2Z" fill="#FFFF00"/>
+      </svg>
+      <p style="margin-top:20px">Draai is een campagne van de VGCt, de Vereniging voor Gedrags- en Cognitieve therapieën.</p>
+    </div>
+    <div class="footer-kolom">
+      <h3>Menu</h3>
+      <ul>
+        <li><a href="test.html">De test</a></li>
+        <li><a href="#">Over Draai</a></li>
+        <li><a href="#">Verhalen</a></li>
+        <li><a href="#">Voor professionals</a></li>
+      </ul>
+    </div>
+    <div class="footer-kolom">
+      <h3>Contact</h3>
+      <ul>
+        <li>VGCt, Utrecht</li>
+        <li><a href="https://www.vgct.nl">vgct.nl</a></li>
+        <li><a href="mailto:info@draai.nl">info@draai.nl</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-onder">
+    <span>© 2026 Draai — een initiatief van de <a href="https://www.vgct.nl">VGCt</a></span>
+    <span><a href="#">Privacy</a></span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ====== 3D-SWIRL: draaiende spiraal-draad (helix) ====== */
+(function maakSwirl3D() {
+  const houder = document.getElementById("swirl3d");
+  const MAAT = Math.max(700, window.innerHeight);   // zo hoog als het venster
+
+  const scene3d = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
+  camera.position.z = 1250;
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(MAAT, MAAT);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  houder.appendChild(renderer.domElement);
+
+  // De vorm: een helix (kurkentrekker) van boven naar beneden
+  const DIKTE = 38;              // draaddikte
+  class Helix extends THREE.Curve {
+    getPoint(t) {
+      const windingen = 4.25;    // aantal slagen
+      const straal    = 175;     // breedte van de spiraal
+      const hoogte    = 860;     // lengte van boven naar onder
+      const hoek = windingen * 2 * Math.PI * t;
+      return new THREE.Vector3(
+        straal * Math.cos(hoek),
+        hoogte / 2 - hoogte * t,
+        straal * Math.sin(hoek)
+      );
+    }
+  }
+  const helix = new Helix();
+  const geel = new THREE.MeshBasicMaterial({ color: 0xFFFF00 });  // vol geel
+
+  const draad = new THREE.Mesh(
+    new THREE.TubeGeometry(helix, 500, DIKTE, 24, false), geel);
+
+  // Ronde uiteinden: een bolletje op het begin- en eindpunt van de draad
+  const bolGeo = new THREE.SphereGeometry(DIKTE, 24, 24);
+  const dopA = new THREE.Mesh(bolGeo, geel);
+  const dopB = new THREE.Mesh(bolGeo, geel);
+  dopA.position.copy(helix.getPoint(0));
+  dopB.position.copy(helix.getPoint(1));
+
+  // spinGroep draait om zijn as; kantelGroep zet het geheel schuin naar links
+  const spinGroep = new THREE.Group();
+  spinGroep.add(draad, dopA, dopB);
+  const kantelGroep = new THREE.Group();
+  kantelGroep.add(spinGroep);
+  kantelGroep.rotation.z = 0.28;   // kanteling naar links (radialen, ≈16°)
+  scene3d.add(kantelGroep);
+
+  function draaiSwirl() {
+    spinGroep.rotation.y += 0.008;   // draaisnelheid
+    renderer.render(scene3d, camera);
+    requestAnimationFrame(draaiSwirl);
+  }
+  draaiSwirl();
+})();
+
+/* Zet hier je eigen portretfoto's in (URL of bestandsnaam in dezelfde map) */
+const afbeeldingen = [
+  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=600&h=600&fit=crop&crop=faces",
+  "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&h=600&fit=crop&crop=faces",
+];
+
+const straal        = 470;
+const kanteling     = -10;
+const draaisnelheid = 0.05;
+
+const ring = document.getElementById("ring");
+afbeeldingen.forEach((src, i) => {
+  const kaart = document.createElement("div");
+  kaart.className = "kaart";
+  const hoek = (360 / afbeeldingen.length) * i;
+  kaart.style.transform = `rotateY(${hoek}deg) translateZ(${straal}px)`;
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  kaart.appendChild(img);
+  ring.appendChild(kaart);
+});
+
+let rotatie = 0, sleepSnelheid = 0, isSlepen = false, vorigeX = 0;
+
+function animatie() {
+  if (!isSlepen) {
+    rotatie += draaisnelheid + sleepSnelheid;
+    sleepSnelheid *= 0.95;
+  }
+  ring.style.transform = `rotateX(${kanteling}deg) rotateY(${rotatie}deg)`;
+  requestAnimationFrame(animatie);
+}
+animatie();
+
+const scene = document.querySelector(".scene");
+scene.addEventListener("mousedown", e => { isSlepen = true; vorigeX = e.clientX; });
+window.addEventListener("mousemove", e => {
+  if (!isSlepen) return;
+  const v = e.clientX - vorigeX;
+  rotatie += v * 0.25; sleepSnelheid = v * 0.25; vorigeX = e.clientX;
+  ring.style.transform = `rotateX(${kanteling}deg) rotateY(${rotatie}deg)`;
+});
+window.addEventListener("mouseup", () => { isSlepen = false; });
+scene.addEventListener("touchstart", e => { isSlepen = true; vorigeX = e.touches[0].clientX; });
+window.addEventListener("touchmove", e => {
+  if (!isSlepen) return;
+  const v = e.touches[0].clientX - vorigeX;
+  rotatie += v * 0.25; sleepSnelheid = v * 0.25; vorigeX = e.touches[0].clientX;
+});
+window.addEventListener("touchend", () => { isSlepen = false; });
+
+/* ====== HAMBURGER-MENU ====== */
+const hamburger = document.getElementById("hamburger");
+const menu = document.getElementById("menu");
+hamburger.addEventListener("click", () => {
+  hamburger.classList.toggle("open");
+  menu.classList.toggle("open");
+});
+/* Menu sluiten als je op een link klikt */
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  hamburger.classList.remove("open");
+  menu.classList.remove("open");
+}));
+</script>
+
+</body>
+</html>
